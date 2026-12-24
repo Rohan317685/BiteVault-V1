@@ -26,6 +26,10 @@ Finished the symbol here!
 
 This is the progress I made sofar on the schematic, it's been a pretty productive day overall with a lot of planning and ideation.
 
+![image](https://cdn.hackclub.com/019fba3f-2633-7b91-80d1-777577606e51/Screenshot%20from%202026-07-31%2023-15-19.png)
+
+For the voltage regulator symbol I'm using a different symbol and matching up the pin's so it may not look correct here but it is correct because the pin system variants and VI is VO on the actual voltage regulator I'm using so its flipped.
+
 ## Added secure element and misc chores - Day 2 --- 1.2hours
 I worked on doing some miscellaneous things like setup the github repository + upload everything, research and integrate a secure element, organise the schematic and rename some pins for the funsies. 
 
