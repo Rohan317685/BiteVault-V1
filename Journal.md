@@ -1,6 +1,6 @@
 
 ## Idea evolution + Starting on BiteVault - Day 1 --- 3.2 hours
-Today has been a pretty somewhat productive day, I first was doing messing around with the concept of devboards and quickly realised that nowadays people try to maximise everything in a PCB. They add extra features no one asked for and they are **EXPENSIVE**.
+Today has been a pretty somewhat productive day, I first was messing around with the concept of devboards and quickly realised that nowadays people try to maximise everything in a PCB. They add extra features no one asked for and they are **EXPENSIVE**.
 
 I decided to make a series project, where I made a bunch of PCB's that have a certain cool project, are bite sized, cheap and tiny like im talking some smaller than 20 x 20mm! These will use very cheap controller and look VERY cool.
 
