@@ -1,0 +1,10 @@
+/*.elf
+/*.map
+/*.lst
+/*.hex
+/*.bin
+/*.bak
+/*.su
+/tests/device.json
+/tests/device.tmp
+__pycache__/

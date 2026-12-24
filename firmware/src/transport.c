@@ -1,5 +1,5 @@
-// BiteVault USB transport demo. CTAP 2.2 section 11.2.
-// No credential storage or signing. MSG is restricted to the V1 version handler.
+// CTAPHID on the two 64-byte interrupt endpoints.
+#include "backend.h"
 #include "transport.h"
 #include "u2f.h"
 #include <string.h>
@@ -7,7 +7,7 @@
 enum { PING=0x81, MSG=0x83, INIT=0x86, WINK=0x88, ERROR=0xbf };
 enum { BAD_CMD=1, BAD_LEN=3, BAD_SEQ=4, TIMEOUT=5, BUSY=6, BAD_CID=11 };
 #define BROADCAST UINT32_MAX
-#define CAPACITY (57+128*59)
+#define CAPACITY 2048
 static uint8_t data[CAPACITY];
 static uint32_t current, last_ms, next_id, channels[8];
 static unsigned channel_slot;
@@ -27,6 +27,7 @@ static void put32(uint8_t *p, uint32_t x) {
     p[0]=x>>24; p[1]=x>>16; p[2]=x>>8; p[3]=x;
 }
 void bv_reset(void) {
+    bv_cancel();
     current=0; tx.cmd=0; wink=0; channel_slot=0; next_id=1;
     memset(channels,0,sizeof channels);
 }
@@ -64,46 +65,14 @@ int bv_read(uint8_t *p) {
     return 1;
 }
 
-// Response callbacks used by the original firmware/src/u2f.c.
-static unsigned announced, written;
-static int failed, flushed;
-void u2f_response_start(void) { announced=written=failed=flushed=0; }
-void set_response_length(uint16_t n) {
-    if (n>CAPACITY || n<2) failed=1;
-    else announced=n;
-}
-void u2f_response_writeback(uint8_t *p, uint16_t n) {
-    if (failed || flushed || written+n>announced) { failed=1; return; }
-    memcpy(data+written,p,n);
-    written+=n;
-}
-void u2f_response_flush(void) { flushed=1; }
+_Static_assert(BV_MAX_REPLY<=CAPACITY,"USB reply capacity");
 
-static void message(uint32_t id) {
-    // Support VERSION with no data, including extended Le and python-fido2 padding.
-    uint16_t sw=0;
-    if (need<4) sw=0x6700;
-    else if (data[0]) sw=0x6e00;
-    else if (data[1]!=U2F_VERSION) sw=0x6d00;
-    else if (data[2] || data[3]) sw=0x6a80;
-    else if (!(need==4 || need==5 || (need==7 && !data[4]) ||
-             (need==9 && !data[4] && !data[5] && !data[6]))) sw=0x6700;
-    if (sw) {
-        data[0]=sw>>8; data[1]=sw;
-        reply(id,MSG,2);
-        return;
-    }
-    struct u2f_request_apdu req={0};
-    req.ins=U2F_VERSION;
-    u2f_request(&req);
-    if (failed || !flushed || written!=announced || written<2) error(id,0x7f);
-    else reply(id,MSG,written);
-}
 static void dispatch(void) {
     uint32_t id=current;
     current=0;
     switch(command) {
     case INIT: {
+        bv_cancel();
         uint32_t assigned=id;
         if (id==BROADCAST) {
             do { assigned=next_id++; } while (!assigned || assigned==BROADCAST || known(assigned));
@@ -118,7 +87,7 @@ static void dispatch(void) {
     }
     case PING: reply(id,PING,need); break;
     case WINK: wink=1; reply(id,WINK,0); break;
-    case MSG: message(id); break;
+    case MSG: reply(id,MSG,bv_command(id,data,need)); break;
     default: error(id,BAD_CMD);
     }
 }
