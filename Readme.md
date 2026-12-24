@@ -83,6 +83,7 @@ connect the WCH-Linke programmer to the PCB.
 make flash 
 ```
 4. test the key yayayayay
+   
 plug the pcb into your computer via usb
 
 ```bash
